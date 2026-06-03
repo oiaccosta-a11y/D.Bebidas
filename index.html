@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Depósito - Controle de Vendas</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .page { display: none; }
+        .active-page { display: block !important; }
+        .nav-btn.active-tab { color: #d97706; font-weight: bold; border-top: 2px solid #d97706; }
+    </style>
+</head>
+<body class="bg-gray-100 pb-24">
+
+    <header class="bg-amber-600 text-white text-center py-4 shadow-md sticky top-0 z-50">
+        <h1 class="text-xl font-bold tracking-wide">🍻 CONTROLE DE DEPÓSITO</h1>
+    </header>
+
+    <main class="max-w-md mx-auto p-4">
+
+        <section id="page-venda" class="page active-page">
+            <h2 class="text-lg font-bold mb-3 text-gray-800">🛒 Nova Venda / Saída</h2>
+            <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-200 mb-4">
+                <label class="block text-sm font-medium text-gray-700 mb-1">Selecionar Bebida</label>
+                <select id="venda-produto" class="w-full p-3 border rounded-lg bg-gray-50 mb-3"></select>
+                
+                <label class="block text-sm font-medium text-gray-700 mb-1">Quantidade</label>
+                <input type="number" id="venda-qtd" min="1" value="1" class="w-full p-3 border rounded-lg bg-gray-50 mb-4">
+                
+                <button onclick="registrarVenda()" class="w-full bg-green-600 text-white font-bold py-3 rounded-lg hover:bg-green-700 transition">
+                    Concluir Venda
+                </button>
+            </div>
+        </section>
+
+        <section id="page-estoque" class="page">
+            <h2 class="text-lg font-bold mb-1 text-gray-800">📦 Estoque Atual</h2>
+            <p class="text-xs text-gray-500 mb-3">Use os botões + e - para corrigir erros de digitação.</p>
+            <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-gray-50 border-b border-gray-200 text-sm text-gray-600">
+                            <th class="p-3">Bebida / Preço</th>
+                            <th class="p-3 text-center">Qtd Atual</th>
+                            <th class="p-3 text-center">Ajustar</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabela-estoque" class="divide-y divide-gray-100 text-gray-700">
+                        </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="page-entrada" class="page">
+            <h2 class="text-lg font-bold mb-3 text-gray-800">➕ Entrada de Mercadoria</h2>
+            <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-200">
+                <label class="block text-sm font-medium text-gray-700 mb-1">Produto</label>
+                <select id="entrada-produto" class="w-full p-3 border rounded-lg bg-gray-50 mb-3"></select>
+                
+                <label class="block text-sm font-medium text-gray-700 mb-1">Quantidade a Adicionar</label>
+                <input type="number" id="entrada-qtd" min="1" value="1" class="w-full p-3 border rounded-lg bg-gray-50 mb-4">
+                
+                <button onclick="registrarEntrada()" class="w-full bg-amber-600 text-white font-bold py-3 rounded-lg hover:bg-amber-700 transition">
+                    Dar Entrada
+                </button>
+            </div>
+        </section>
+
+        <section id="page-cadastro" class="page">
+            <h2 class="text-lg font-bold mb-3 text-gray-800">📝 Cadastrar Nova Bebida</h2>
+            <div class="bg-white p-4 rounded-xl shadow-sm border border-gray-200">
+                <label class="block text-sm font-medium text-gray-700 mb-1">Nome da Bebida</label>
+                <input type="text" id="cad-nome" placeholder="Ex: Heineken Long Neck" class="w-full p-3 border rounded-lg bg-gray-50 mb-3">
+                
+                <label class="block text-sm font-medium text-gray-700 mb-1">Preço de Venda (R$)</label>
+                <input type="number" id="cad-preco" step="0.01" placeholder="0.00" class="w-full p-3 border rounded-lg bg-gray-50 mb-3">
+
+                <label class="block text-sm font-medium text-gray-700 mb-1">Estoque Inicial</label>
+                <input type="number" id="cad-estoque" value="0" class="w-full p-3 border rounded-lg bg-gray-50 mb-4">
+                
+                <button onclick="cadastrarProduto()" class="w-full bg-blue-600 text-white font-bold py-3 rounded-lg hover:bg-blue-700 transition">
+                    Salvar Produto
+                </button>
+            </div>
+        </section>
+
+        <section id="page-resumo" class="page">
+            <h2 class="text-lg font-bold mb-3 text-gray-800">📊 Faturamento e Resumo Diário</h2>
+            
+            <div class="grid grid-cols-2 gap-3 mb-4">
+                <div class="bg-green-100 p-4 rounded-xl border border-green-200">
+                    <p class="text-xs text-green-700 font-bold uppercase">Total Vendido</p>
+                    <p id="resumo-faturamento" class="text-xl font-black text-green-800">R$ 0,00</p>
+                </div>
+                <div class="bg-blue-100 p-4 rounded-xl border border-blue-200">
+                    <p class="text-xs text-blue-700 font-bold uppercase">Itens Saídos</p>
+                    <p id="resumo-itens" class="text-xl font-black text-blue-800">0 un</p>
+                </div>
+            </div>
+
+            <h3 class="font-bold text-sm text-gray-600 mb-2">Histórico de Saídas</h3>
+            <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden mb-4">
+                <table class="w-full text-left border-collapse">
+                    <thead>
+                        <tr class="bg-gray-50 border-b border-gray-200 text-xs text-gray-600">
+                            <th class="p-3">Item</th>
+                            <th class="p-3 text-center">Qtd</th>
+                            <th class="p-3 text-right">Total</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tabela-vendas-dia" class="divide-y divide-gray-100 text-xs text-gray-700">
+                        </tbody>
+                </table>
+            </div>
+            
+            <button onclick="limparDadosDia()" class="w-full bg-red-100 text-red-600 border border-red-200 py-3 rounded-lg font-bold hover:bg-red-200 transition">
+                Zerar Resumo do Dia
+            </button>
+        </section>
+
+    </main>
+
+    <nav class="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 shadow-lg px-2 py-2 z-50">
+        <div class="max-w-md mx-auto flex justify-between text-center text-gray-500 text-sm">
+            <button onclick="mudarPagina('venda', this)" class="nav-btn flex-1 py-1 active-tab">Venda</button>
+            <button onclick="mudarPagina('estoque', this)" class="nav-btn flex-1 py-1">Estoque</button>
+            <button onclick="mudarPagina('entrada', this)" class="nav-btn flex-1 py-1">Entrada</button>
+            <button onclick="mudarPagina('cadastro', this)" class="nav-btn flex-1 py-1">Cadastro</button>
+            <button onclick="mudarPagina('resumo', this)" class="nav-btn flex-1 py-1">Resumo</button>
+        </div>
+    </nav>
+
+    <script>
+        let produtos = JSON.parse(localStorage.getItem('deposito_produtos')) || [];
+        let vendas = JSON.parse(localStorage.getItem('deposito_vendas')) || [];
+
+        function mudarPagina(id, btn) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active-page'));
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active-tab'));
+            
+            document.getElementById('page-' + id).classList.add('active-page');
+            btn.classList.add('active-tab');
+            
+            if(id === 'estoque') renderEstoque();
+            if(id === 'venda' || id === 'entrada') renderSelects();
+            if(id === 'resumo') renderResumo();
+        }
+
+        function salvarDados() {
+            localStorage.setItem('deposito_produtos', JSON.stringify(produtos));
+            localStorage.setItem('deposito_vendas', JSON.stringify(vendas));
+        }
+
+        function renderSelects() {
+            let html = produtos.map(p => `<option value="${p.id}">${p.nome} (Estq: ${p.qtd})</option>`).join('');
+            if(produtos.length === 0) {
+                html = '<option value="">Nenhum produto cadastrado</option>';
+            }
+            document.getElementById('venda-produto').innerHTML = html;
+            document.getElementById('entrada-produto').innerHTML = html;
+        }
+
+        function cadastrarProduto() {
+            const nome = document.getElementById('cad-nome').value.trim();
+            const preco = parseFloat(document.getElementById('cad-preco').value);
+            const estoque = parseInt(document.getElementById('cad-estoque').value) || 0;
+
+            if(!nome || isNaN(preco) || preco <= 0) {
+                alert("Preencha o nome e o preço corretamente!");
+                return;
+            }
+
+            produtos.push({ id: Date.now(), nome, preco, qtd: estoque });
+            salvarDados();
+            
+            alert(`${nome} cadastrado!`);
+            document.getElementById('cad-nome').value = '';
+            document.getElementById('cad-preco').value = '';
+            document.getElementById('cad-estoque').value = '0';
+        }
+
+        function registrarEntrada() {
+            const id = document.getElementById('entrada-produto').value;
+            const qtd = parseInt(document.getElementById('entrada-qtd').value);
+
+            if(!id || isNaN(qtd) || qtd <= 0) {
+                alert("Selecione um produto válido.");
+                return;
+            }
+
+            const p = produtos.find(item => item.id == id);
+            if(p) {
+                p.qtd += qtd;
+                salvarDados();
+                renderSelects();
+                alert(`Entrada de ${qtd} un para ${p.nome} efetuada!`);
+                document.getElementById('entrada-qtd').value = 1;
+            }
+        }
+
+        function registrarVenda() {
+            const id = document.getElementById('venda-produto').value;
+            const qtd = parseInt(document.getElementById('venda-qtd').value);
+
+            if(!id || isNaN(qtd) || qtd <= 0) {
+                alert("Selecione um produto válido.");
+                return;
+            }
+
+            const p = produtos.find(item => item.id == id);
+            if(!p) return;
+
+            if(p.qtd >= qtd) {
+                p.qtd -= qtd;
+                const totalVenda = p.preco * qtd;
+                vendas.push({ nome: p.nome, qtd: qtd, total: totalVenda });
+                salvarDados();
+                renderSelects();
+                alert('Venda realizada com sucesso!');
+                document.getElementById('venda-qtd').value = 1;
+            } else {
+                alert(`Estoque insuficiente! Você tem apenas ${p.qtd} unidades.`);
+            }
+        }
+
+        // ================= FUNÇÕES DE AJUSTE DE ESTOQUE RÁPIDO =================
+        function ajustarEstoque(id, quantidadeAlterar) {
+            const p = produtos.find(item => item.id == id);
+            if(p) {
+                // Impede que o estoque fique menor que zero
+                if(p.qtd + quantidadeAlterar < 0) return; 
+                
+                p.qtd += quantidadeAlterar;
+                salvarDados();
+                renderEstoque(); // Atualiza a tabela imediatamente
+            }
+        }
+
+        function deletarProduto(id, nome) {
+            if(confirm(`Deseja mesmo EXCLUIR permanentemente o produto: ${nome}?`)) {
+                produtos = produtos.filter(item => item.id != id);
+                salvarDados();
+                renderEstoque();
+            }
+        }
+        // ======================================================================
+
+        function renderEstoque() {
+            const tabela = document.getElementById('tabela-estoque');
+            if(produtos.length === 0) {
+                tabela.innerHTML = `<tr><td colspan="3" class="p-4 text-center text-gray-400">Nenhum item em estoque.</td></tr>`;
+                return;
+            }
+
+            tabela.innerHTML = produtos.map(p => `
+                <tr class="hover:bg-gray-50">
+                    <td class="p-3">
+                        <div class="font-bold text-gray-800">${p.nome}</div>
+                        <div class="text-xs text-gray-500">R$ ${parseFloat(p.preco).toFixed(2)}</div>
+                    </td>
+                    <td class="p-3 text-center text-lg font-black ${p.qtd <= 5 ? 'text-red-600' : 'text-gray-700'}">${p.qtd}</td>
+                    <td class="p-3">
+                        <div class="flex items-center justify-center gap-1">
+                            <button onclick="ajustarEstoque(${p.id}, -1)" class="bg-gray-200 text-gray-800 font-bold px-3 py-1 rounded text-sm hover:bg-gray-300">-</button>
+                            <button onclick="ajustarEstoque(${p.id}, 1)" class="bg-gray-200 text-gray-800 font-bold px-3 py-1 rounded text-sm hover:bg-gray-300">+</button>
+                            <button onclick="deletarProduto(${p.id}, '${p.nome}')" class="bg-red-100 text-red-600 font-bold px-2 py-1 rounded text-xs ml-1 hover:bg-red-200">🗑️</button>
+                        </div>
+                    </td>
+                </tr>
+            `).join('');
+        }
+
+        function renderResumo() {
+            const tabela = document.getElementById('tabela-vendas-dia');
+            const faturamentoElem = document.getElementById('resumo-faturamento');
+            const itensElem = document.getElementById('resumo-itens');
+
+            let totalFaturamento = 0;
+            let totalItens = 0;
+
+            if(vendas.length === 0) {
+                tabela.innerHTML = `<tr><td colspan="3" class="p-4 text-center text-gray-400">Nenhuma venda hoje.</td></tr>`;
+                faturamentoElem.innerText = "R$ 0,00";
+                itensElem.innerText = "0 un";
+                return;
+            }
+
+            tabela.innerHTML = vendas.map(v => {
+                totalFaturamento += v.total;
+                totalItens += v.qtd;
+                return `
+                    <tr class="hover:bg-gray-50">
+                        <td class="p-3 font-medium">${v.nome}</td>
+                        <td class="p-3 text-center">${v.qtd}</td>
+                        <td class="p-3 text-right font-semibold">R$ ${v.total.toFixed(2)}</td>
+                    </tr>
+                `;
+            }).join('');
+
+            faturamentoElem.innerText = `R$ ${totalFaturamento.toFixed(2)}`;
+            itensElem.innerText = `${totalItens} un`;
+        }
+
+        function limparDadosDia() {
+            if(confirm("Deseja mesmo ZERAR as vendas de hoje? Isso limpará o faturamento exibido, mas preservará o seu estoque.")) {
+                vendas = [];
+                salvarDados();
+                renderResumo();
+            }
+        }
+
+        window.onload = () => {
+            renderSelects();
+        };
+    </script>
+</body>
+</html>
